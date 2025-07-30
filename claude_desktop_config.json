@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "mcp-github-research": {
+      "command": "node",
+      "args": ["/Users/bard/Code/mcp-github-research/src/index.mjs"],
+      "env": {
+        "GITHUB_TOKEN": ""
+      }
+    }
+  }
+}

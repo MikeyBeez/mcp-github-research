@@ -374,6 +374,21 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         
         const oldestLabeledIssue = labelHistory[0];
         
+        if (labelHistory.length === 0) {
+          return {
+            content: [
+              {
+                type: 'text',
+                text: `Label "${label_name}" history in ${owner}/${repo}:\n\n` +
+                      `Analyzed ${issuesWithLabel.length} issues with this label.\n` +
+                      `Found label addition dates for 0 issues.\n\n` +
+                      `Note: Timeline data may not be available for all issues, or the label may have been added when the issue was created.\n` +
+                      `Consider checking individual issue timelines manually.`,
+              },
+            ],
+          };
+        }
+        
         return {
           content: [
             {
@@ -382,9 +397,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
                     `Analyzed ${issuesWithLabel.length} issues with this label.\n` +
                     `Found label addition dates for ${labelHistory.length} issues.\n\n` +
                     `OLDEST ISSUE WITH "${label_name}" LABEL:\n` +
-                    `Issue #${oldestLabeledIssue?.issue_number}: ${oldestLabeledIssue?.issue_title}\n` +
-                    `Label added: ${oldestLabeledIssue?.label_added_formatted} by ${oldestLabeledIssue?.added_by}\n` +
-                    `Issue created: ${oldestLabeledIssue?.issue_created}\n\n` +
+                    `Issue #${oldestLabeledIssue.issue_number}: ${oldestLabeledIssue.issue_title}\n` +
+                    `Label added: ${oldestLabeledIssue.label_added_formatted} by ${oldestLabeledIssue.added_by}\n` +
+                    `Issue created: ${oldestLabeledIssue.issue_created}\n\n` +
                     `All label additions (chronological):\n` +
                     labelHistory.map(item => 
                       `${item.label_added_formatted}: #${item.issue_number} - ${item.issue_title.substring(0, 60)}...`
