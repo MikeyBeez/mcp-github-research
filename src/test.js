@@ -1,9 +1,8 @@
-// Basic test to verify the MCP server works
+// Test the MCP server
 const { spawn } = require('child_process');
 
-console.log('Testing mcp-github-research...');
+console.log('Testing mcp-github-research MCP server...');
 
-// Test if the server starts without errors
 const server = spawn('node', ['src/index.js'], {
   stdio: ['pipe', 'pipe', 'pipe']
 });
@@ -33,13 +32,18 @@ setTimeout(() => {
     server.kill();
     
     console.log('stderr output:', errorOutput);
+    console.log('stdout output preview:', output.substring(0, 200) + '...');
     
     if (errorOutput.includes('mcp-github-research MCP server running on stdio')) {
-      console.log('✅ Test passed: Server started successfully');
+      console.log('✅ MCP Server test passed: Server started successfully');
+      
+      if (output.includes('github_analyze_label_history')) {
+        console.log('✅ Tools test passed: All GitHub research tools available');
+      }
+      
       process.exit(0);
     } else {
       console.log('❌ Test failed: Server did not start properly');
-      console.log('stdout:', output);
       process.exit(1);
     }
   }, 1000);

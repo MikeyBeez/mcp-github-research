@@ -2,16 +2,15 @@
   "name": "mcp-github-research",
   "version": "0.1.0",
   "description": "GitHub research tools for GAIA benchmark evaluation - issue timeline, label history, advanced search",
-  "type": "module",
-  "main": "src/index.mjs",
+  "main": "src/index.js",
   "bin": {
-    "mcp-github-research": "src/index.mjs"
+    "mcp-github-research": "src/index.js"
   },
   "scripts": {
-    "start": "node src/index.mjs",
-    "dev": "node src/index.mjs",
+    "start": "node src/index.js",
+    "dev": "node src/index.js",
     "build": "echo \"No build step required\"",
-    "test": "node src/test.mjs"
+    "test": "node src/test.js"
   },
   "keywords": [
     "mcp-server",

@@ -1,9 +1,11 @@
 #!/usr/bin/env node
+
 const { Server } = require('@modelcontextprotocol/sdk/server/index.js');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
 const {
   CallToolRequestSchema,
   ListToolsRequestSchema,
+  ListPromptsRequestSchema,
 } = require('@modelcontextprotocol/sdk/types.js');
 
 const server = new Server(
@@ -14,6 +16,7 @@ const server = new Server(
   {
     capabilities: {
       tools: {},
+      prompts: {},
     },
   }
 );
@@ -195,7 +198,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: 'github_analyze_label_history',
-        description: 'Analyze when specific labels were added to issues (uses timeline data)',
+        description: 'Analyze when specific labels were added to issues - PERFECT FOR GAIA BENCHMARKS',
         inputSchema: {
           type: 'object',
           properties: {
@@ -209,7 +212,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
             },
             label_name: {
               type: 'string',
-              description: 'Label name to analyze (e.g., "regression")',
+              description: 'Label name to analyze (e.g., "regression", "06 - Regression")',
             },
             state: {
               type: 'string',
@@ -229,6 +232,12 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         },
       },
     ],
+  };
+});
+
+server.setRequestHandler(ListPromptsRequestSchema, async () => {
+  return {
+    prompts: [],
   };
 });
 
@@ -345,7 +354,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           try {
             const timeline = await getIssueTimeline(owner, repo, issue.number, token);
             const labelEvent = timeline.find(event => 
-              event.event === 'labeled' && event.label.name === label_name
+              event.event === 'labeled' && event.label && event.label.name === label_name
             );
             
             if (labelEvent) {
@@ -363,16 +372,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             }
             
             // Rate limiting - small delay between requests
-            await new Promise(resolve => setTimeout(resolve, 100));
+            await new Promise(resolve => setTimeout(resolve, 200));
           } catch (error) {
-            console.error(`Error getting timeline for issue #${issue.number}:`, error);
+            console.error(`Error getting timeline for issue #${issue.number}:`, error.message);
           }
         }
         
         // Sort by when label was added (oldest first)
         labelHistory.sort((a, b) => new Date(a.label_added_date).getTime() - new Date(b.label_added_date).getTime());
-        
-        const oldestLabeledIssue = labelHistory[0];
         
         if (labelHistory.length === 0) {
           return {
@@ -383,11 +390,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
                       `Analyzed ${issuesWithLabel.length} issues with this label.\n` +
                       `Found label addition dates for 0 issues.\n\n` +
                       `Note: Timeline data may not be available for all issues, or the label may have been added when the issue was created.\n` +
-                      `Consider checking individual issue timelines manually.`,
+                      `Consider checking individual issue timelines manually or trying a different label name.`,
               },
             ],
           };
         }
+        
+        const oldestLabeledIssue = labelHistory[0];
         
         return {
           content: [
@@ -396,7 +405,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
               text: `Label "${label_name}" history in ${owner}/${repo}:\n\n` +
                     `Analyzed ${issuesWithLabel.length} issues with this label.\n` +
                     `Found label addition dates for ${labelHistory.length} issues.\n\n` +
-                    `OLDEST ISSUE WITH "${label_name}" LABEL:\n` +
+                    `🎯 OLDEST ISSUE WITH "${label_name}" LABEL:\n` +
                     `Issue #${oldestLabeledIssue.issue_number}: ${oldestLabeledIssue.issue_title}\n` +
                     `Label added: ${oldestLabeledIssue.label_added_formatted} by ${oldestLabeledIssue.added_by}\n` +
                     `Issue created: ${oldestLabeledIssue.issue_created}\n\n` +
