@@ -231,6 +231,14 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           required: ['owner', 'repo', 'label_name'],
         },
       },
+      {
+        name: 'help',
+        description: 'Get comprehensive documentation for all github-research functions',
+        inputSchema: {
+          type: 'object',
+          properties: {},
+        },
+      }
     ],
   };
 });
@@ -415,6 +423,161 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
                     ).join('\n'),
             },
           ],
+        };
+      }
+      
+      case 'help': {
+        const helpText = `
+# 🔍 GitHub Research MCP Server - Advanced Issue Analysis
+
+## Purpose
+GitHub research tools for GAIA benchmark evaluation and advanced issue analysis. Provides sophisticated search, timeline analysis, and label history tracking for GitHub repositories.
+
+## Available Tools
+
+### github_search_issues
+Search GitHub issues across repositories with advanced filtering:
+- **query**: GitHub search query (e.g., "repo:numpy/numpy is:issue label:regression state:closed")
+- **token**: GitHub API token (optional, for higher rate limits)
+- Uses GitHub's advanced search syntax for precise issue discovery
+- Returns comprehensive issue data with metadata
+
+### github_get_issue_timeline
+Get complete timeline of events for a specific GitHub issue:
+- **owner**: Repository owner (e.g., "numpy")
+- **repo**: Repository name (e.g., "numpy")
+- **issue_number**: Issue number
+- **token**: GitHub API token (optional)
+- Returns chronological timeline including label changes, comments, assignments
+- Perfect for understanding issue lifecycle and resolution patterns
+
+### github_get_issue_events
+Get specific events for an issue (more focused than timeline):
+- **owner**: Repository owner
+- **repo**: Repository name  
+- **issue_number**: Issue number
+- **token**: GitHub API token (optional)
+- Returns focused event data for issue state changes
+- Useful for tracking specific types of issue modifications
+
+### github_list_repository_issues
+List issues from a specific repository with comprehensive filtering:
+- **owner**: Repository owner
+- **repo**: Repository name
+- **state**: Issue state filter (open | closed | all, default: all)
+- **labels**: Comma-separated list of labels to filter by
+- **sort**: Sort field (created | updated | comments, default: created)
+- **direction**: Sort direction (asc | desc, default: asc)
+- **per_page**: Results per page (max 100, default: 100)
+- **page**: Page number (default: 1)
+- **token**: GitHub API token (optional)
+- Provides comprehensive repository issue analysis
+
+### github_analyze_label_history ⭐ PERFECT FOR GAIA BENCHMARKS
+Analyze when specific labels were added to issues:
+- **owner**: Repository owner
+- **repo**: Repository name
+- **label_name**: Label name to analyze (e.g., "regression", "06 - Regression")
+- **state**: Issue state to analyze (open | closed | all, default: closed)
+- **limit**: Maximum number of issues to analyze (default: 50)
+- **token**: GitHub API token (optional)
+- **Special Feature**: Determines exact timing of label application
+- **GAIA Optimized**: Designed specifically for benchmark evaluation tasks
+
+## GAIA Benchmark Integration
+
+### Label History Analysis for GAIA
+The github_analyze_label_history tool is specifically designed for GAIA benchmark tasks that require:
+- **Temporal Analysis**: When were labels applied to issues?
+- **Pattern Recognition**: Which issues received specific labels and when?
+- **Regression Tracking**: Analysis of regression label application patterns
+- **Quality Assessment**: Understanding issue categorization workflows
+
+### Advanced Search Capabilities
+- **Repository-Specific Queries**: Target specific repositories with precision
+- **Label-Based Filtering**: Find issues with specific label combinations
+- **State-Aware Search**: Filter by issue resolution status
+- **Timeline Reconstruction**: Build complete issue lifecycle narratives
+
+## Research Workflows
+
+### Issue Lifecycle Analysis
+1. **github_search_issues** - Find issues matching research criteria
+2. **github_get_issue_timeline** - Get complete chronological history
+3. **github_analyze_label_history** - Focus on label application patterns
+4. **github_list_repository_issues** - Comprehensive repository analysis
+
+### Regression Analysis Workflow
+1. Search for regression-labeled issues
+2. Analyze when regression labels were applied
+3. Study timeline to understand detection patterns
+4. Correlate with resolution timeframes
+
+### Repository Quality Assessment
+1. List all repository issues with filtering
+2. Analyze label application consistency
+3. Track issue resolution patterns
+4. Identify maintenance workflow effectiveness
+
+## GitHub Search Query Examples
+
+### Basic Repository Search
+Example: repo:numpy/numpy is:issue state:closed
+
+### Label-Specific Search  
+Example: repo:scikit-learn/scikit-learn is:issue label:"needs review" state:open
+
+### Complex Multi-Criteria Search
+Example: repo:pandas-dev/pandas is:issue label:regression state:closed created:>2023-01-01
+
+### GAIA Benchmark Queries
+Example: repo:numpy/numpy is:issue label:"06 - Regression" state:closed
+
+## Rate Limiting and Authentication
+
+### GitHub API Limits
+- **Unauthenticated**: 60 requests per hour
+- **Authenticated**: 5,000 requests per hour
+- **Recommendation**: Provide GitHub token for research tasks
+
+### Token Configuration
+- **Optional**: All tools work without tokens
+- **Recommended**: Provide token for higher rate limits
+- **Format**: Personal access token or GitHub App token
+
+## Advanced Features
+
+### Timeline Analysis
+- **Complete Event History**: Every action on an issue
+- **Label Change Tracking**: When labels were added/removed
+- **Contributor Activity**: Who made which changes
+- **State Transitions**: Issue lifecycle progression
+
+### Label History Intelligence
+- **Temporal Precision**: Exact timestamps for label changes
+- **Pattern Recognition**: Identify labeling consistency
+- **Workflow Analysis**: Understand repository maintenance patterns
+- **Quality Metrics**: Assess issue categorization effectiveness
+
+### Search Optimization
+- **Efficient Queries**: Optimized for GitHub's search API
+- **Result Pagination**: Handle large result sets efficiently
+- **Error Handling**: Robust handling of API limitations
+- **Data Enrichment**: Enhanced metadata for research purposes
+
+## Error Handling
+- **Rate Limit Awareness**: Graceful handling of API limits
+- **Authentication Errors**: Clear feedback on token issues
+- **Repository Access**: Proper handling of private/missing repositories
+- **Search Syntax**: Validation of GitHub search query format
+
+The GitHub Research server provides sophisticated tools for academic research, benchmark evaluation, and repository analysis with particular strength in issue lifecycle and label history analysis.
+`;
+        return {
+          content: [{
+            type: 'text',
+            text: helpText
+          }]
         };
       }
       
