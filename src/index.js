@@ -232,7 +232,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         },
       },
       {
-        name: 'help',
+        name: 'github_help',
         description: 'Get comprehensive documentation for all github-research functions',
         inputSchema: {
           type: 'object',
@@ -426,7 +426,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
       
-      case 'help': {
+      case 'github_help': {
         const helpText = `
 # 🔍 GitHub Research MCP Server - Advanced Issue Analysis
 
